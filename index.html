@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Relatório fotográfico industrial: identificação do local, fotos com legenda, data e hora, resultado, conclusão e responsáveis. Exporta em Word ou Excel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Relatório Industrial">
+<title>Relatório Fotográfico Industrial</title>
+<meta name="theme-color" content="#1f2a33">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: inspection / maintenance record handed to a plant manager or client
+   IDEA the plant's own paperwork: steel-grey band, hazard-stripe edge, safety-orange marks, status tags
+   PICTURE the photo record itself: big numbered photos with status tag, caption and capture time
+   COLOUR steel #1f2a33, ground #f3f4f5, safety orange #ff7a00, status green/amber/red
+   TYPE Barlow Semi Condensed 700 (signage) + Inter
+   LAYOUT phone first: band with report identity + section chips, stacked section cards, 3-button action bar */
+:root{--bg:#f3f4f5;--card:#fff;--ink:#15191c;--mute:#5a636b;--line:#d9dde1;--steel:#1f2a33;--or:#ff7a00;--red:#b3261e;--ok:#1d7a46;--at:#a86500;--field:#fff;--soft:#eef1f3}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f3f4f5,#0e1215);--card:light-dark(#fff,#182026);--ink:light-dark(#15191c,#e9ecef);--mute:light-dark(#5a636b,#a2abb3);--line:light-dark(#d9dde1,#2d3842);--red:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1d7a46,#6fd39b);--at:light-dark(#a86500,#ffc266);--field:light-dark(#fff,#11171c);--soft:light-dark(#eef1f3,#1f2933)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.g{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:880px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;color:inherit;background:none;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+.band{background:var(--steel);color:#eef1f3;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:22px;position:relative}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--or) 0 14px,var(--steel) 14px 28px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 15px "Barlow Semi Condensed",sans-serif;color:#c4ccd3;flex-wrap:wrap}
+.brand img{height:30px;max-width:110px;object-fit:contain;background:#fff;border-radius:5px;padding:2px 4px}
+.st{font:600 12px Inter,sans-serif;color:#9fd8b3;display:inline-flex;align-items:center;gap:5px}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.bad{color:#ff9b8f}
+.band h1{font-size:clamp(30px,8vw,46px)}
+.band .sub{color:#c9d0d6;margin-top:6px;font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#3a4853;border-radius:12px;overflow:hidden;margin-top:16px}
+.kv div{background:#26333d;padding:9px 12px}
+.kv b{display:block;font:700 clamp(18px,5vw,24px)/1.15 "Barlow Semi Condensed",sans-serif;color:#fff;overflow-wrap:anywhere}
+.kv span{font-size:12px;color:#aeb8c0}
+.kv .hl b{color:var(--or)}
+@media(max-width:520px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;background:#2c3a45;color:#e6ebef;min-height:38px;font-size:14px;border-radius:20px;padding:0 14px;display:flex;gap:6px;align-items:center}
+.chips button i{font-style:normal;width:16px;height:16px;border-radius:50%;border:2px solid #7c8a95;display:inline-block}
+.chips button.ok i{background:var(--or);border-color:var(--or)}
+.warn{background:#3a1d1a;color:#ffd9d3;border:1px solid #7a3b33;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+.main{padding-block:18px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.sec{padding:16px;scroll-margin-top:12px}
+.sec>h2{font-size:23px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec>h2 i{font-style:normal;background:var(--steel);color:var(--or);font-size:15px;border-radius:6px;padding:2px 8px}
+.sec>h2 small{margin-left:auto;font:500 13px Inter,sans-serif;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid{display:grid;gap:12px}
+.fld{display:grid;gap:4px}
+.fld>span{font-size:14px;font-weight:600;color:var(--mute)}
+.fld>span em{font-style:normal;color:var(--or)}
+.fld.miss input{border-color:var(--or)}
+input,textarea,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:10px 12px;width:100%;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:32px}
+textarea{resize:vertical;min-height:100px;line-height:1.45}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(255,122,0,.25)}
+.rep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;align-items:center;text-align:left;width:100%;min-height:92px}
+.rep .th{width:96px;height:72px;border-radius:8px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-size:12px}
+.rep h3{font-size:20px}
+.rep .m{color:var(--mute);font-size:14px;margin-top:3px}
+.tag{display:inline-block;font-weight:700;font-size:12px;border-radius:5px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.tag.cc{background:var(--or);color:#1a1a1a}
+.empty{text-align:center;padding:36px 20px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:28px;margin-bottom:8px}
+.empty .btns{display:grid;gap:10px;max-width:340px;margin:18px auto 0}
+.photos{display:grid;gap:14px}
+@media(min-width:760px){.photos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ph{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.ph .img{position:relative;padding-top:75%;background:var(--soft) center/cover no-repeat}
+.ph .n{position:absolute;left:8px;top:8px;background:var(--steel);color:var(--or);font:700 15px "Barlow Semi Condensed",sans-serif;border-radius:6px;padding:2px 8px}
+.ph .badge{position:absolute;right:8px;top:8px;font:700 12px Inter,sans-serif;border-radius:6px;padding:3px 8px;color:#fff}
+.b-ok{background:#1d7a46}.b-at{background:#a86500}.b-nc{background:#b3261e}
+.ph .in{padding:12px;display:grid;gap:10px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat button{min-height:40px;font-size:13px;border:1.5px solid var(--line);padding:0 6px;background:var(--card)}
+.stat button.on[data-s=ok]{background:#1d7a46;border-color:#1d7a46;color:#fff}
+.stat button.on[data-s=at]{background:#a86500;border-color:#a86500;color:#fff}
+.stat button.on[data-s=nc]{background:#b3261e;border-color:#b3261e;color:#fff}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{border:1px solid var(--line);min-height:40px;font-size:14px;padding:0 12px;background:var(--card)}
+.addph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.pick{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;min-height:54px;font-weight:700;font-size:15px;text-align:center;padding:0 10px;cursor:pointer}
+.pick input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
+.pri{background:var(--or);color:#1a1a1a;font-size:16px;min-height:52px;font-weight:700}
+.dark{background:var(--steel);color:#fff;min-height:52px}
+.line{border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
+.danger{color:var(--red)}
+.arm{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.resp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:10px}
+.resp>button{min-height:48px;border:1.5px solid var(--line);color:var(--red);padding:0 14px;background:var(--card)}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.resp{grid-template-columns:minmax(0,1fr) auto}.resp .fld:nth-child(2){grid-column:1}.resp>button{grid-row:1/3;grid-column:2;align-self:center}}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:4px}
+.seg button{min-height:42px;font-size:14px}
+.seg button.on{background:var(--steel);color:#fff}
+.sumbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sumbox div{border-radius:10px;padding:8px 10px;background:var(--soft)}
+.sumbox b{display:block;font:700 22px "Barlow Semi Condensed",sans-serif}
+.sumbox span{font-size:12px;color:var(--mute)}
+.sumbox .s-ok b{color:var(--ok)}.sumbox .s-at b{color:var(--at)}.sumbox .s-nc b{color:var(--red)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}
+.bar.three .wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.bar button,.bar .pick{min-height:54px;font-size:15px}
+.ov{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(8,12,15,.6);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px;max-height:90vh}}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;padding-bottom:10px;border-bottom:1px solid var(--line);z-index:1}
+.sh h2{font-size:25px}
+.body{padding-top:14px;display:grid;gap:12px}
+.big{display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:10px 14px;width:100%;border-radius:12px}
+.big i{font-style:normal;font:700 14px "Barlow Semi Condensed",sans-serif;color:#fff;border-radius:6px;padding:9px 0;width:58px;text-align:center;flex:none}
+.big b{display:block}.big span{font-size:13px;color:var(--mute);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin:0}
+.chk{font-size:14px;border-radius:10px;padding:10px 12px;background:var(--soft)}
+.chk.bad{background:#fff1e5;color:#5a3300}
+.logo{display:flex;gap:12px;align-items:center}
+.logo .pv{width:120px;height:56px;border:1.5px dashed var(--line);border-radius:10px;background:#fff center/contain no-repeat;flex:none}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog div{height:100%;background:var(--or);width:0;transition:width .2s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--steel);color:#fff;padding:11px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.busy{opacity:.55;pointer-events:none}
+.ver{text-align:center;color:var(--mute);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;font:16px sans-serif">Este aplicativo precisa do JavaScript ativado. Abra o link no Chrome ou no Safari.</p></noscript>
+<header class="band g"><div class="wrap">
+  <div class="top">
+    <span class="brand"><img id="brandLogo" alt="" hidden><span id="brandName">Relatório Fotográfico Industrial</span> <span class="st" id="stStore">salvo no aparelho</span></span>
+  </div>
+  <div id="hdHome">
+    <h1>Relatórios fotográficos</h1>
+    <div class="sub" id="hdHomeSub">Inspeção, manutenção, segurança e serviços.</div>
+  </div>
+  <div id="hdEdit" hidden>
+    <h1 id="hTitle">Relatório</h1>
+    <div class="sub" id="hSub"></div>
+    <div class="kv">
+      <div><b id="kCC">—</b><span>centro de custo</span></div>
+      <div><b id="kSetor">—</b><span>setor / área</span></div>
+      <div><b id="kData">—</b><span>data</span></div>
+      <div class="hl"><b id="kFotos">0</b><span>fotos</span></div>
+    </div>
+    <div class="chips" id="chips">
+      <button type="button" data-go="sId"><i></i>Identificação</button>
+      <button type="button" data-go="sFotos"><i></i>Fotos</button>
+      <button type="button" data-go="sRes"><i></i>Resultado</button>
+      <button type="button" data-go="sEq"><i></i>Responsáveis</button>
+      <button type="button" data-go="sObs"><i></i>Observações</button>
+    </div>
+  </div>
+  <div class="warn" id="warnStore" hidden>Atenção: este navegador não está salvando os dados. Abra pelo <b>Chrome</b> (ou Safari no iPhone), fora da aba anônima, senão tudo se perde ao fechar.</div>
+</div></header>
+
+<main class="g"><div class="wrap main" id="main"></div></main>
+
+<nav class="bar g" id="bar"><div class="wrap" id="barIn"></div></nav>
+
+<div class="ov" id="ovExp" hidden><div class="sheet">
+  <div class="sh g"><h2>Exportar relatório</h2><button type="button" class="line" data-close>Fechar</button></div>
+  <div class="body g">
+    <div class="chk" id="expChk"></div>
+    <button type="button" class="big" id="xDocx"><i style="background:#2b579a">WORD</i><div><b>Relatório em Word (.docx)</b><span>A4 com logo, identificação, resumo, fotos com status, legenda, data e hora, conclusão e assinaturas</span></div></button>
+    <button type="button" class="big" id="xXlsx"><i style="background:#217346">EXCEL</i><div><b>Relatório em Excel (.xlsx)</b><span>Mesma diagramação com fotos + aba com a lista de registros</span></div></button>
+    <p class="note">No celular, o arquivo vai para a pasta Downloads ou abre a opção de compartilhar (WhatsApp, e-mail, Drive).</p>
+  </div>
+</div></div>
+
+<div class="ov" id="ovMenu" hidden><div class="sheet">
+  <div class="sh g"><h2>Empresa e cópias</h2><button type="button" class="line" data-close>Fechar</button></div>
+  <div class="body g">
+    <h3 style="font-size:20px">Dados da empresa (aparecem em todos os relatórios)</h3>
+    <div class="fld"><span>Nome da empresa</span><input id="cfNome" placeholder="Ex.: Metalúrgica Silva Ltda." autocomplete="off"></div>
+    <div class="fld"><span>Linha de informação (CNPJ, endereço, telefone)</span><input id="cfInfo" placeholder="Opcional" autocomplete="off"></div>
+    <div class="logo"><div class="pv" id="cfLogoPv"></div><div class="grid" style="flex:1;gap:8px">
+      <div class="pick line" style="min-height:46px">Escolher logotipo<input type="file" accept="image/*" id="cfLogo"></div>
+      <button type="button" class="line danger" id="cfLogoDel" style="min-height:40px">Remover logotipo</button></div></div>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <h3 style="font-size:20px">Cópia de segurança</h3>
+    <button type="button" class="big" id="xBak"><i style="background:#5a636b">CÓPIA</i><div><b>Salvar cópia de tudo (.json)</b><span id="lastBak">Relatórios, fotos e dados da empresa</span></div></button>
+    <div class="pick line" style="min-height:58px">Importar / restaurar cópia (.json)<input type="file" accept=".json,application/json" id="xRest"></div>
+    <div class="prog" id="prog" hidden><div></div></div>
+    <p class="note">Tudo fica salvo neste aparelho e só você vê. Para passar para outro celular, salve a cópia e importe lá.</p>
+  </div>
+</div></div>
+
+<datalist id="dlUnid"></datalist><datalist id="dlSetor"></datalist><datalist id="dlDep"></datalist><datalist id="dlCC"></datalist><datalist id="dlCli"></datalist><datalist id="dlEq"></datalist><datalist id="dlNome"></datalist><datalist id="dlFunc"></datalist>
+
+<script>
+{
+  let toast2 = function(m, ms) {
+    let t = $(".toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "toast";
+      document.body.append(t);
+    }
+    t.textContent = m;
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.hidden = true, ms || 3200);
+  }, show2 = function(id) {
+    $(id).hidden = false;
+    document.body.style.overflow = "hidden";
+  }, hide2 = function(id) {
+    $(id).hidden = true;
+    if (!$$(".ov").some((o) => !o.hidden)) document.body.style.overflow = "";
+  }, arm2 = function(b, label, orig) {
+    if (b.classList.contains("arm")) return true;
+    b.classList.add("arm");
+    b.textContent = label;
+    setTimeout(() => {
+      b.classList.remove("arm");
+      b.textContent = orig;
+    }, 3500);
+    return false;
+  }, setSt2 = function(saving) {
+    const s = $("#stStore");
+    s.classList.toggle("bad", !storeOK);
+    s.textContent = !storeOK ? "não está salvando" : saving ? "salvando…" : "salvo no aparelho";
+  }, norm2 = function(r) {
+    const b = blank();
+    for (const k in b) if (r[k] === void 0) r[k] = b[k];
+    if (r.local && !r.unidade) r.unidade = r.local;
+    if (r.data && !r.dataInicio) r.dataInicio = r.data;
+    if (r.assunto && !r.descricao) r.descricao = r.assunto;
+    r.fotos.forEach((f) => {
+      if (f.status === void 0) f.status = "";
+      if (f.legenda == null) f.legenda = "";
+      if (f.dataHora == null) f.dataHora = "";
+    });
+    return r;
+  }, saveSoon2 = function() {
+    if (!cur) return;
+    cur.atualizado = Date.now();
+    setSt2(true);
+    clearTimeout(saveT);
+    saveT = setTimeout(saveNow, 300);
+  }, barHome2 = function() {
+    $("#bar").className = "bar g";
+    $("#barIn").innerHTML = '<button type="button" class="line" id="bMenu">Empresa / cópias</button><button type="button" class="pri" id="bNew">+ Novo relatório</button>';
+  }, barEdit2 = function() {
+    $("#bar").className = "bar g three";
+    $("#barIn").innerHTML = '<button type="button" class="line" id="bBack">‹ Lista</button><div class="pick dark">+ Fotos<input type="file" accept="image/*" multiple id="bFotos"></div><button type="button" class="pri" id="bExp">Exportar</button>';
+  }, drawList2 = function() {
+    const q = filtro.trim().toLowerCase();
+    const L = $("#lista");
+    if (!L) return;
+    const rs = reports.filter((r) => !q || [r.cc, r.setor, r.unidade, r.departamento, r.equipamento, r.os, r.tipo, r.numero, r.cliente].join(" ").toLowerCase().includes(q));
+    L.innerHTML = rs.length ? rs.map((r) => `<div class="card"><button type="button" class="rep" data-open="${esc(r.id)}"><div class="th" data-ph="${esc(r.fotos[0] ? r.fotos[0].id : "")}">${r.fotos.length ? "" : "sem foto"}</div><div><h3>${esc(tituloR(r))}</h3><div class="m">${r.cc ? `<span class="tag cc">CC ${esc(r.cc)}</span>` : ""}${esc([r.unidade, r.setor].filter(Boolean).join(" · ") || "Sem local")}</div><div class="m">${dBR(r.dataInicio)} · ${r.fotos.length} ${r.fotos.length === 1 ? "foto" : "fotos"}${r.equipamento ? " · " + esc(r.equipamento) : ""}</div></div></button></div>`).join("") : '<p class="note" style="text-align:center;padding:20px">Nenhum relatório encontrado.</p>';
+    L.querySelectorAll("[data-ph]").forEach(async (d) => {
+      const u = await photoUrl(d.dataset.ph);
+      if (u) d.style.backgroundImage = `url("${u}")`;
+    });
+  }, F2 = function(k, label, o = {}) {
+    const v = cur[k] == null ? "" : cur[k];
+    return `<div class="fld${o.req && !v ? " miss" : ""}"><span>${label}${o.req ? " <em>*</em>" : ""}</span>${o.sel ? `<select data-k="${k}">${o.sel.map((x) => `<option${x === v ? " selected" : ""} value="${esc(x)}">${esc(x || "—")}</option>`).join("")}</select>` : o.ta ? `<textarea data-k="${k}" placeholder="${esc(o.ph || "")}">${esc(v)}</textarea>` : `<input data-k="${k}" value="${esc(v)}"${o.type ? ` type="${o.type}"` : ""}${o.list ? ` list="${o.list}"` : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}${o.im ? ` inputmode="${o.im}"` : ""} autocomplete="off">`}</div>`;
+  }, fit2 = function(t) {
+    t.style.height = "auto";
+    t.style.height = Math.max(t.scrollHeight + 4, t.classList.contains("leg") ? 70 : 100) + "px";
+  }, drawHead2 = function() {
+    $("#hTitle").textContent = tituloR(cur);
+    $("#hSub").textContent = [cur.unidade, cur.equipamento, cur.os].filter(Boolean).join(" · ") || "Preencha a identificação abaixo";
+    $("#kCC").textContent = cur.cc || "—";
+    $("#kSetor").textContent = cur.setor || "—";
+    $("#kData").textContent = cur.dataInicio ? dBR(cur.dataInicio).slice(0, 5) : "—";
+    $("#kFotos").textContent = cur.fotos.length;
+    const done = { sId: cur.cc && cur.unidade && cur.setor && cur.dataInicio, sFotos: cur.fotos.length, sRes: cur.resultado.trim() || cur.conclusao.trim(), sEq: cur.responsaveis.some((r) => r.nome.trim()), sObs: cur.observacoes.trim() };
+    $$("#chips button").forEach((b) => b.classList.toggle("ok", !!done[b.dataset.go]));
+  }, drawSegs2 = function() {
+    $$("#segLinha button").forEach((b) => b.classList.toggle("on", +b.dataset.v === cur.porLinha));
+    $$("#segAj button").forEach((b) => b.classList.toggle("on", b.dataset.v === cur.ajuste));
+  }, drawSum2 = function() {
+    const c = counts2();
+    $("#sumbox").innerHTML = `<div><b>${cur.fotos.length}</b><span>fotos</span></div><div class="s-ok"><b>${c.ok}</b><span>conformes</span></div><div class="s-at"><b>${c.at}</b><span>atenção</span></div><div class="s-nc"><b>${c.nc}</b><span>não conformes</span></div>`;
+    $("#sumbox").hidden = !cur.fotos.length;
+  }, drawPhotos2 = function() {
+    const P = $("#photos");
+    if (!P) return;
+    $("#phCount").textContent = cur.fotos.length ? `${cur.fotos.length} ${cur.fotos.length === 1 ? "foto" : "fotos"}` : "";
+    drawSum2();
+    if (!cur.fotos.length) {
+      P.innerHTML = '<p class="note">Nenhuma foto ainda. Use “Tirar foto”, “Galeria” ou o botão “+ Fotos” lá embaixo. Pode adicionar quantas quiser, quantas vezes quiser. A data e a hora vêm da própria foto e podem ser corrigidas.</p>';
+      return;
+    }
+    P.innerHTML = cur.fotos.map((f, i) => `<div class="ph" data-pid="${esc(f.id)}"><div class="img" data-ph="${esc(f.id)}"><span class="n">Foto ${i + 1}</span>${f.status ? `<span class="badge b-${f.status}">${STATUS[f.status]}</span>` : ""}</div><div class="in">
+    <div class="stat">${["ok", "at", "nc"].map((s) => `<button type="button" data-s="${s}" class="${f.status === s ? "on" : ""}">${STATUS[s]}</button>`).join("")}</div>
+    <div class="fld"><span>Legenda da foto ${i + 1}</span><textarea class="leg" rows="2" placeholder="Descreva o que a foto mostra">${esc(f.legenda)}</textarea></div>
+    <div class="fld"><span>Data e hora da captura</span><input class="dt" type="datetime-local" value="${esc(f.dataHora)}"></div>
+    <div class="tools"><button type="button" data-a="up"${i === 0 ? " disabled" : ""}>↑ Subir</button><button type="button" data-a="down"${i === cur.fotos.length - 1 ? " disabled" : ""}>↓ Descer</button><button type="button" class="danger" data-a="del" style="margin-left:auto">Remover</button></div></div></div>`).join("");
+    P.querySelectorAll(".leg").forEach(fit2);
+    P.querySelectorAll("[data-ph]").forEach(async (d) => {
+      const u = await photoUrl(d.dataset.ph);
+      if (u) d.style.backgroundImage = `url("${u}")`;
+    });
+  }, drawResps2 = function() {
+    $("#resps").innerHTML = cur.responsaveis.map((r, i) => `<div class="resp" data-ri="${i}"><div class="fld"><span>Nome</span><input class="rn" list="dlNome" value="${esc(r.nome)}" placeholder="Nome completo" autocomplete="off"></div><div class="fld"><span>Função / cargo</span><input class="rf" list="dlFunc" value="${esc(r.funcao)}" placeholder="Ex.: Supervisor de manutenção" autocomplete="off"></div><button type="button" data-rdel="${i}" aria-label="Remover responsável">✕</button></div>`).join("") || '<p class="note" style="margin-bottom:10px">Nenhum responsável.</p>';
+  }, lib2 = function(src, name) {
+    if (!libs[name]) libs[name] = new Promise((res, rej) => {
+      if (window[name]) return res(window[name]);
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = () => window[name] ? res(window[name]) : rej(new Error("lib"));
+      s.onerror = () => {
+        delete libs[name];
+        rej(new Error("sem internet"));
+      };
+      document.head.append(s);
+    });
+    return libs[name];
+  }, loadImg2 = function(blob) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(blob);
+      const im = new Image();
+      im.onload = () => res({ src: im, w: im.naturalWidth, h: im.naturalHeight, done: () => URL.revokeObjectURL(u) });
+      im.onerror = () => {
+        URL.revokeObjectURL(u);
+        rej(new Error("img"));
+      };
+      im.src = u;
+    });
+  }, counts2 = function() {
+    const c = { ok: 0, at: 0, nc: 0 };
+    cur.fotos.forEach((f) => {
+      if (c[f.status] != null) c[f.status]++;
+    });
+    return c;
+  }, openExp2 = function() {
+    saveNow();
+    const miss = [["cc", "centro de custo"], ["unidade", "local"], ["setor", "setor"], ["dataInicio", "data"]].filter(([k]) => !cur[k]).map((x) => x[1]);
+    const semLeg = cur.fotos.filter((f) => !f.legenda.trim()).length;
+    const msgs = [];
+    if (miss.length) msgs.push("Falta preencher: " + miss.join(", ") + ".");
+    if (semLeg) msgs.push(`${semLeg} ${semLeg === 1 ? "foto está" : "fotos estão"} sem legenda.`);
+    if (!cur.responsaveis.some((r) => r.nome.trim())) msgs.push("Nenhum responsável informado.");
+    const c = $("#expChk");
+    c.classList.toggle("bad", !!msgs.length);
+    c.textContent = msgs.length ? msgs.join(" ") + " Você pode exportar assim mesmo." : `Tudo certo: ${cur.fotos.length} fotos prontas para o relatório.`;
+    show2("#ovExp");
+  }, fail2 = function(m) {
+    const d = document.createElement("div");
+    d.className = "warn";
+    d.style.margin = "12px 0";
+    d.textContent = "Erro no app (versão " + VERSAO + "): " + m + ". Tire um print desta tela e envie para o suporte.";
+    $("#main").prepend(d);
+  };
+  var toast = toast2, show = show2, hide = hide2, arm = arm2, setSt = setSt2, norm = norm2, saveSoon = saveSoon2, barHome = barHome2, barEdit = barEdit2, drawList = drawList2, F = F2, fit = fit2, drawHead = drawHead2, drawSegs = drawSegs2, drawSum = drawSum2, drawPhotos = drawPhotos2, drawResps = drawResps2, lib = lib2, loadImg = loadImg2, counts = counts2, openExp = openExp2, fail = fail2;
+  const VERSAO = "2.0";
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const p2 = (n) => String(n).padStart(2, "0");
+  const isoDay = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+  const isoMin = (d) => `${isoDay(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const today = () => isoDay(/* @__PURE__ */ new Date());
+  const dBR = (iso) => {
+    if (!iso) return "";
+    const [y, m, d] = iso.slice(0, 10).split("-");
+    return `${d}/${m}/${y}`;
+  };
+  const dtBR = (iso) => iso ? `${dBR(iso)} às ${iso.slice(11, 16)}` : "";
+  const TIPOS = ["Relatório fotográfico", "Inspeção", "Manutenção preventiva", "Manutenção corretiva", "Segurança do trabalho", "Auditoria / 5S", "Obra / instalação", "Limpeza e conservação", "Entrega técnica", "Outro"];
+  const STATUS = { ok: "Conforme", at: "Atenção", nc: "Não conforme" };
+  const GERAL = ["", "Concluído – aprovado", "Concluído com pendências", "Não conforme – requer ação", "Em andamento"];
+  let toastT;
+  $$("[data-close]").forEach((b) => b.addEventListener("click", () => hide2("#" + b.closest(".ov").id)));
+  $$(".ov").forEach((o) => o.addEventListener("click", (ev) => {
+    if (ev.target === o) hide2("#" + o.id);
+  }));
+  const STORES = ["reports", "photos", "meta"];
+  const mem = { reports: /* @__PURE__ */ new Map(), photos: /* @__PURE__ */ new Map(), meta: /* @__PURE__ */ new Map() };
+  const idb = new Promise((res) => {
+    let done = false;
+    const fin = (v) => {
+      if (!done) {
+        done = true;
+        res(v);
+      }
+    };
+    setTimeout(() => fin(null), 5e3);
+    try {
+      const r = indexedDB.open("relatorio-industrial", 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        STORES.forEach((s) => {
+          if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: "id" });
+        });
+      };
+      r.onsuccess = () => fin(r.result);
+      r.onerror = () => fin(null);
+      r.onblocked = () => fin(null);
+    } catch (e) {
+      fin(null);
+    }
+  });
+  async function op(store, mode, fn) {
+    const d = await idb;
+    if (!d) {
+      const q = fn(null, mem[store]);
+      return q && !(q instanceof Map) && typeof q === "object" && "result" in q ? q.result : void 0;
+    }
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode);
+      const q = fn(t.objectStore(store));
+      t.oncomplete = () => res(q && q.result);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error);
+    });
+  }
+  const put = (st, o) => op(st, "readwrite", (s, m) => s ? s.put(o) : m.set(o.id, o));
+  const del = (st, id) => op(st, "readwrite", (s, m) => s ? s.delete(id) : m.delete(id));
+  const all = (st) => op(st, "readonly", (s, m) => s ? s.getAll() : { result: [...m.values()] });
+  const get = (st, id) => op(st, "readonly", (s, m) => s ? s.get(id) : { result: m.get(id) });
+  const setMeta = (id, v) => put("meta", { id, v }).catch(() => {
+  });
+  const getMeta = async (id) => {
+    try {
+      const r = await get("meta", id);
+      return r ? r.v : void 0;
+    } catch (e) {
+      return void 0;
+    }
+  };
+  let storeOK = true;
+  async function checkStore() {
+    let ok = false;
+    try {
+      const d = await idb;
+      if (d) {
+        const t = Date.now();
+        await put("meta", { id: "probe", v: t });
+        const r = await get("meta", "probe");
+        ok = !!r && r.v === t;
+      }
+    } catch (e) {
+    }
+    try {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {
+      });
+    } catch (e) {
+    }
+    storeOK = ok;
+    setSt2();
+    $("#warnStore").hidden = ok;
+  }
+  const urls = /* @__PURE__ */ new Map();
+  async function photoUrl(id) {
+    if (!id) return null;
+    if (urls.has(id)) return urls.get(id);
+    const p = await get("photos", id);
+    if (!p) return null;
+    const u = URL.createObjectURL(p.blob);
+    urls.set(id, u);
+    return u;
+  }
+  let emp = { nome: "", info: "", logoId: "" };
+  async function loadEmp() {
+    const e = await getMeta("empresa");
+    if (e) emp = Object.assign({ nome: "", info: "", logoId: "" }, e);
+    drawBrand();
+  }
+  async function drawBrand() {
+    $("#brandName").textContent = emp.nome || "Relatório Fotográfico Industrial";
+    const u = emp.logoId ? await photoUrl(emp.logoId) : null;
+    const im = $("#brandLogo");
+    im.hidden = !u;
+    if (u) im.src = u;
+  }
+  let reports = [], cur = null, saveT = null;
+  const blank = () => ({ id: uid(), criado: Date.now(), atualizado: Date.now(), tipo: "Relatório fotográfico", numero: "", unidade: "", setor: "", departamento: "", cc: "", equipamento: "", os: "", cliente: "", dataInicio: today(), dataFim: "", descricao: "", fotos: [], porLinha: 2, ajuste: "cover", statusGeral: "", resultado: "", conclusao: "", observacoes: "", responsaveis: [{ nome: "", funcao: "" }] });
+  async function saveNow() {
+    clearTimeout(saveT);
+    saveT = null;
+    if (!cur) return;
+    try {
+      await put("reports", JSON.parse(JSON.stringify(cur)));
+      setSt2();
+    } catch (e) {
+      toast2("Erro ao salvar: memória do aparelho cheia?");
+    }
+  }
+  window.addEventListener("pagehide", () => {
+    if (saveT) saveNow();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && saveT) saveNow();
+  });
+  const tituloR = (r) => (r.tipo || "Relatório fotográfico") + (r.numero ? " nº " + r.numero : "");
+  $("#bar").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.id === "bMenu") openMenu();
+    if (b.id === "bNew") newReport();
+    if (b.id === "bBack") goHome();
+    if (b.id === "bExp") openExp2();
+  });
+  $("#bar").addEventListener("change", (ev) => {
+    if (ev.target.id === "bFotos") takeFiles(ev.target);
+  });
+  let filtro = "";
+  async function goHome() {
+    await saveNow();
+    cur = null;
+    setMeta("cur", "");
+    reports = (await all("reports")).map(norm2).sort((a, b) => b.atualizado - a.atualizado);
+    $("#hdHome").hidden = false;
+    $("#hdEdit").hidden = true;
+    barHome2();
+    const nf = reports.reduce((s, r) => s + r.fotos.length, 0);
+    $("#hdHomeSub").textContent = reports.length ? `${reports.length} ${reports.length === 1 ? "relatório" : "relatórios"} · ${nf} fotos salvas neste aparelho` : "Inspeção, manutenção, segurança e serviços.";
+    const M = $("#main");
+    if (!reports.length) {
+      M.innerHTML = `<div class="card empty"><h2>Comece seu primeiro relatório</h2><p>Identifique o local, setor e centro de custo, adicione quantas fotos precisar com legenda, data e hora, e exporte em Word ou Excel. Tudo é salvo sozinho.</p><div class="btns"><button type="button" class="pri" data-new="1">+ Criar relatório</button><button type="button" class="line" data-menu="1">Cadastrar empresa e logotipo</button><div class="pick line">Importar cópia (.json)<input type="file" accept=".json,application/json" data-imp="1"></div></div></div><p class="ver">versão ${VERSAO}</p>`;
+      return;
+    }
+    M.innerHTML = `<input type="search" id="busca" placeholder="Buscar por centro de custo, setor, local, equipamento…" value="${esc(filtro)}" autocomplete="off"><div class="grid" id="lista"></div><p class="ver">versão ${VERSAO}</p>`;
+    drawList2();
+    window.scrollTo(0, 0);
+  }
+  async function newReport() {
+    await saveNow();
+    const last = reports[0];
+    const r = blank();
+    if (last) {
+      ["unidade", "setor", "departamento", "cc", "cliente", "tipo", "porLinha", "ajuste"].forEach((k) => r[k] = last[k]);
+      r.responsaveis = last.responsaveis.map((x) => ({ nome: x.nome, funcao: x.funcao }));
+    }
+    await put("reports", r);
+    reports.unshift(r);
+    await openReport(r.id);
+    if (last) toast2("Local, setor, centro de custo e responsáveis copiados do último relatório. É só alterar se precisar.", 4500);
+  }
+  async function openReport(id) {
+    const r = await get("reports", id);
+    if (!r) return goHome();
+    cur = norm2(r);
+    setMeta("cur", cur.id);
+    $("#hdHome").hidden = true;
+    $("#hdEdit").hidden = false;
+    barEdit2();
+    const dl = (k, sel) => {
+      $(sel).innerHTML = [...new Set(reports.map((x) => x[k]).filter(Boolean))].map((v) => `<option value="${esc(v)}">`).join("");
+    };
+    dl("unidade", "#dlUnid");
+    dl("setor", "#dlSetor");
+    dl("departamento", "#dlDep");
+    dl("cc", "#dlCC");
+    dl("cliente", "#dlCli");
+    dl("equipamento", "#dlEq");
+    const rs = [].concat(...reports.map((x) => x.responsaveis || []));
+    $("#dlNome").innerHTML = [...new Set(rs.map((x) => x.nome).filter(Boolean))].map((v) => `<option value="${esc(v)}">`).join("");
+    $("#dlFunc").innerHTML = [...new Set(rs.map((x) => x.funcao).filter(Boolean))].map((v) => `<option value="${esc(v)}">`).join("");
+    const tipos = TIPOS.includes(cur.tipo) ? TIPOS : [cur.tipo].concat(TIPOS);
+    $("#main").innerHTML = `
+  <section class="card sec" id="sId"><h2><i>1</i>Identificação</h2><div class="grid">
+    <div class="row">${F2("tipo", "Tipo de relatório", { sel: tipos })}${F2("numero", "Nº do relatório", { ph: "Ex.: 045/2026" })}</div>
+    <div class="row">${F2("cc", "Centro de custo", { req: 1, list: "dlCC", ph: "Ex.: 8335" })}${F2("os", "Ordem de serviço", { ph: "Ex.: OS 12345" })}</div>
+    <div class="row">${F2("unidade", "Local / unidade / planta", { req: 1, list: "dlUnid", ph: "Ex.: Planta 2 – Galpão B" })}${F2("setor", "Setor / área", { req: 1, list: "dlSetor", ph: "Ex.: Linha de envase 3" })}</div>
+    <div class="row">${F2("departamento", "Departamento", { list: "dlDep", ph: "Ex.: Manutenção mecânica" })}${F2("equipamento", "Equipamento / TAG", { list: "dlEq", ph: "Ex.: Prensa P-04" })}</div>
+    <div class="row">${F2("dataInicio", "Data", { req: 1, type: "date" })}${F2("dataFim", "Data de término (se houver)", { type: "date" })}</div>
+    ${F2("cliente", "Cliente / contratante", { list: "dlCli", ph: "Opcional" })}
+    ${F2("descricao", "Descrição / escopo do serviço", { ta: 1, ph: "Ex.: Inspeção preventiva do sistema de transmissão da prensa P-04." })}
+  </div></section>
+  <section class="card sec" id="sFotos"><h2><i>2</i>Registros fotográficos<small id="phCount"></small></h2>
+    <div class="sumbox" id="sumbox"></div>
+    <div class="photos" id="photos"></div>
+    <div class="addph"><div class="pick pri">📷 Tirar foto<input type="file" accept="image/*" capture="environment" id="inCam"></div><div class="pick dark">🖼 Galeria (várias)<input type="file" accept="image/*" multiple id="inGal"></div></div>
+    <div class="grid" style="margin-top:16px">
+      <div class="fld"><span>Fotos por linha no relatório</span><div class="seg" id="segLinha"><button type="button" data-v="2">2 por linha (maiores)</button><button type="button" data-v="3">3 por linha</button></div></div>
+      <div class="fld"><span>Enquadramento das novas fotos</span><div class="seg" id="segAj"><button type="button" data-v="cover">Preencher 4:3</button><button type="button" data-v="contain">Foto inteira</button></div></div>
+    </div>
+  </section>
+  <section class="card sec" id="sRes"><h2><i>3</i>Resultado e conclusão</h2><div class="grid">
+    ${F2("statusGeral", "Status geral", { sel: GERAL })}
+    ${F2("resultado", "Resultado", { ta: 1, ph: "O que foi encontrado ou executado. Ex.: rolamentos 6312 substituídos; vibração reduzida de 7,1 para 1,8 mm/s." })}
+    ${F2("conclusao", "Conclusão", { ta: 1, ph: "Ex.: equipamento liberado para operação, sem anomalias." })}
+  </div></section>
+  <section class="card sec" id="sEq"><h2><i>4</i>Responsáveis / supervisores</h2><div id="resps"></div><button type="button" class="line" id="addResp" style="width:100%">+ Adicionar responsável</button></section>
+  <section class="card sec" id="sObs"><h2><i>5</i>Observações</h2>${F2("observacoes", "Observações (opcional)", { ta: 1, ph: "Pendências, recomendações, materiais utilizados, próximos passos…" })}</section>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between">
+    <button type="button" class="line" id="dupRep">Duplicar relatório (sem fotos)</button>
+    <button type="button" class="line danger" id="delRep">Apagar relatório</button>
+  </div><p class="ver">versão ${VERSAO}</p>`;
+    drawHead2();
+    drawPhotos2();
+    drawResps2();
+    drawSegs2();
+    $$("#main textarea").forEach(fit2);
+    window.scrollTo(0, 0);
+  }
+  $("#chips").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-go]");
+    if (b) {
+      const s = document.getElementById(b.dataset.go);
+      if (s) s.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  $("#main").addEventListener("input", (ev) => {
+    const el = ev.target;
+    if (el.id === "busca") {
+      filtro = el.value;
+      drawList2();
+      return;
+    }
+    if (!cur) return;
+    if (el.dataset.k) {
+      cur[el.dataset.k] = el.value;
+      if (el.tagName === "TEXTAREA") fit2(el);
+      const fl = el.closest(".fld");
+      if (fl && fl.querySelector("em")) fl.classList.toggle("miss", !el.value);
+      drawHead2();
+      saveSoon2();
+      return;
+    }
+    const ph = el.closest("[data-pid]");
+    if (ph) {
+      const f = cur.fotos.find((x) => x.id === ph.dataset.pid);
+      if (f) {
+        if (el.classList.contains("leg")) {
+          f.legenda = el.value;
+          fit2(el);
+        }
+        if (el.classList.contains("dt")) f.dataHora = el.value;
+        saveSoon2();
+      }
+      return;
+    }
+    const rr = el.closest("[data-ri]");
+    if (rr) {
+      const r = cur.responsaveis[+rr.dataset.ri];
+      if (el.classList.contains("rn")) r.nome = el.value;
+      if (el.classList.contains("rf")) r.funcao = el.value;
+      drawHead2();
+      saveSoon2();
+    }
+  });
+  $("#main").addEventListener("change", (ev) => {
+    const el = ev.target;
+    if (cur && el.dataset.k && el.tagName === "SELECT") {
+      cur[el.dataset.k] = el.value;
+      drawHead2();
+      saveSoon2();
+    }
+    if (el.id === "inCam" || el.id === "inGal") takeFiles(el);
+    if (el.dataset.imp) importFile(el);
+  });
+  $("#main").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.dataset.open) {
+      openReport(b.dataset.open);
+      return;
+    }
+    if (b.dataset.new) {
+      newReport();
+      return;
+    }
+    if (b.dataset.menu) {
+      openMenu();
+      return;
+    }
+    if (!cur) return;
+    if (b.closest("#segLinha")) {
+      cur.porLinha = +b.dataset.v;
+      drawSegs2();
+      saveSoon2();
+      return;
+    }
+    if (b.closest("#segAj")) {
+      cur.ajuste = b.dataset.v;
+      drawSegs2();
+      saveSoon2();
+      toast2(b.dataset.v === "cover" ? "Novas fotos serão recortadas em 4:3" : "Novas fotos entram inteiras, com fundo branco");
+      return;
+    }
+    if (b.id === "addResp") {
+      cur.responsaveis.push({ nome: "", funcao: "" });
+      drawResps2();
+      drawHead2();
+      saveSoon2();
+      const ins = $$("#resps .rn");
+      ins[ins.length - 1].focus();
+      return;
+    }
+    if (b.dataset.rdel != null) {
+      cur.responsaveis.splice(+b.dataset.rdel, 1);
+      drawResps2();
+      drawHead2();
+      saveSoon2();
+      return;
+    }
+    const ph = b.closest("[data-pid]");
+    if (ph) {
+      const i = cur.fotos.findIndex((x) => x.id === ph.dataset.pid);
+      if (i < 0) return;
+      const f = cur.fotos[i];
+      if (b.dataset.s) {
+        f.status = f.status === b.dataset.s ? "" : b.dataset.s;
+        drawPhotos2();
+        saveSoon2();
+        return;
+      }
+      if (b.dataset.a === "up" && i > 0) {
+        cur.fotos.splice(i, 1);
+        cur.fotos.splice(i - 1, 0, f);
+        drawPhotos2();
+        saveSoon2();
+      }
+      if (b.dataset.a === "down" && i < cur.fotos.length - 1) {
+        cur.fotos.splice(i, 1);
+        cur.fotos.splice(i + 1, 0, f);
+        drawPhotos2();
+        saveSoon2();
+      }
+      if (b.dataset.a === "del") {
+        if (!arm2(b, "Toque de novo", "Remover")) return;
+        cur.fotos.splice(i, 1);
+        await del("photos", f.id).catch(() => {
+        });
+        drawPhotos2();
+        drawHead2();
+        saveSoon2();
+        toast2("Foto removida");
+      }
+      return;
+    }
+    if (b.id === "dupRep") {
+      await saveNow();
+      const r = blank();
+      ["tipo", "unidade", "setor", "departamento", "cc", "equipamento", "cliente", "descricao", "porLinha", "ajuste"].forEach((k) => r[k] = cur[k]);
+      r.responsaveis = cur.responsaveis.map((x) => ({ nome: x.nome, funcao: x.funcao }));
+      await put("reports", r);
+      reports.unshift(r);
+      await openReport(r.id);
+      toast2("Relatório duplicado, sem as fotos");
+      return;
+    }
+    if (b.id === "delRep") {
+      if (!arm2(b, `Apagar este relatório e ${cur.fotos.length} fotos?`, "Apagar relatório")) return;
+      for (const f of cur.fotos) await del("photos", f.id).catch(() => {
+      });
+      await del("reports", cur.id);
+      clearTimeout(saveT);
+      saveT = null;
+      cur = null;
+      toast2("Relatório apagado");
+      goHome();
+    }
+  });
+  async function exifDate(file) {
+    try {
+      const b = new DataView(await new Response(file.slice(0, 262144)).arrayBuffer());
+      if (b.byteLength < 4 || b.getUint16(0) !== 65496) return null;
+      let o = 2;
+      while (o < b.byteLength - 10) {
+        const m = b.getUint16(o), len = b.getUint16(o + 2);
+        if (m === 65505 && b.getUint32(o + 4) === 1165519206) {
+          const t = o + 10, le = b.getUint16(t) === 18761, u16 = (p) => b.getUint16(p, le), u32 = (p) => b.getUint32(p, le);
+          const find = (start, tag) => {
+            const n = u16(start);
+            for (let i = 0; i < n; i++) {
+              const e = start + 2 + i * 12;
+              if (u16(e) === tag) return e;
+            }
+            return -1;
+          };
+          const rd = (e) => {
+            const cnt = u32(e + 4), off = t + u32(e + 8);
+            let s = "";
+            for (let k = 0; k < cnt - 1 && off + k < b.byteLength; k++) s += String.fromCharCode(b.getUint8(off + k));
+            return s;
+          };
+          const i0 = t + u32(t + 4);
+          let str = null;
+          const ex = find(i0, 34665);
+          if (ex >= 0) {
+            const d = find(t + u32(ex + 8), 36867);
+            if (d >= 0) str = rd(d);
+          }
+          if (!str) {
+            const d = find(i0, 306);
+            if (d >= 0) str = rd(d);
+          }
+          const mm = str && str.match(/(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
+          return mm && mm[1] !== "0000" ? `${mm[1]}-${mm[2]}-${mm[3]}T${mm[4]}:${mm[5]}` : null;
+        }
+        if ((m & 65280) !== 65280) break;
+        o += 2 + len;
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+  const libs = {};
+  async function decode(file) {
+    try {
+      return await loadImg2(file);
+    } catch (e) {
+    }
+    try {
+      if (window.createImageBitmap) {
+        const bm = await createImageBitmap(file);
+        return { src: bm, w: bm.width, h: bm.height, done: () => {
+          if (bm.close) bm.close();
+        } };
+      }
+    } catch (e) {
+    }
+    toast2("Convertendo foto (formato HEIC)…", 8e3);
+    const h = await lib2("lib/heic2any.min.js", "heic2any");
+    let out = await h({ blob: file, toType: "image/jpeg", quality: 0.9 });
+    if (Array.isArray(out)) out = out[0];
+    return await loadImg2(out);
+  }
+  async function processImage(file, fit3) {
+    const W = 1200, H = 900;
+    const d = await decode(file);
+    try {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = H;
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, W, H);
+      g.imageSmoothingQuality = "high";
+      const r = (fit3 === "contain" ? Math.min : Math.max)(W / d.w, H / d.h);
+      const w = d.w * r, h = d.h * r;
+      g.drawImage(d.src, (W - w) / 2, (H - h) / 2, w, h);
+      return await new Promise((res, rej) => c.toBlob((b) => b ? res(b) : rej(new Error("canvas")), "image/jpeg", 0.82));
+    } finally {
+      d.done();
+    }
+  }
+  let adding = false;
+  async function takeFiles(input) {
+    const files = [...input.files || []];
+    input.value = "";
+    if (!files.length || !cur) return;
+    if (adding) {
+      toast2("Aguarde: ainda adicionando as fotos anteriores");
+      return;
+    }
+    adding = true;
+    let ok = 0, bad = 0;
+    const rep = cur;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      toast2(`Processando foto ${i + 1} de ${files.length}…`, 6e4);
+      try {
+        const dh = await exifDate(file) || isoMin(new Date(file.lastModified || Date.now()));
+        const blob = await processImage(file, rep.ajuste);
+        const id = uid();
+        await put("photos", { id, blob });
+        rep.fotos.push({ id, legenda: "", dataHora: dh, status: "" });
+        ok++;
+        if (cur === rep) await saveNow();
+      } catch (e) {
+        bad++;
+      }
+    }
+    adding = false;
+    if (cur !== rep) return;
+    drawPhotos2();
+    drawHead2();
+    toast2(bad ? `${ok} foto(s) adicionada(s). ${bad} não puderam ser lidas (formato não suportado ou sem internet para converter HEIC).` : `${ok} ${ok === 1 ? "foto adicionada" : "fotos adicionadas"}. Total: ${cur.fotos.length}.`, 4500);
+    const cards = $$("#photos .ph");
+    if (ok && cards.length) cards[cards.length - ok].scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  async function openMenu() {
+    $("#cfNome").value = emp.nome;
+    $("#cfInfo").value = emp.info;
+    drawLogoPv();
+    const t = await getMeta("lastBackup");
+    $("#lastBak").textContent = t ? "Última cópia: " + new Date(t).toLocaleString("pt-BR") : "Nenhuma cópia feita ainda";
+    show2("#ovMenu");
+  }
+  async function drawLogoPv() {
+    const u = emp.logoId ? await photoUrl(emp.logoId) : null;
+    $("#cfLogoPv").style.backgroundImage = u ? `url("${u}")` : "none";
+    $("#cfLogoDel").hidden = !u;
+  }
+  let empT;
+  $("#cfNome").addEventListener("input", (e) => {
+    emp.nome = e.target.value;
+    clearTimeout(empT);
+    empT = setTimeout(() => {
+      setMeta("empresa", emp);
+      drawBrand();
+    }, 300);
+  });
+  $("#cfInfo").addEventListener("input", (e) => {
+    emp.info = e.target.value;
+    clearTimeout(empT);
+    empT = setTimeout(() => setMeta("empresa", emp), 300);
+  });
+  $("#cfLogo").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0];
+    ev.target.value = "";
+    if (!f) return;
+    try {
+      const d = await decode(f);
+      const s = Math.min(1, 600 / d.w, 240 / d.h);
+      const c = document.createElement("canvas");
+      c.width = Math.round(d.w * s);
+      c.height = Math.round(d.h * s);
+      c.getContext("2d").drawImage(d.src, 0, 0, c.width, c.height);
+      d.done();
+      const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+      if (emp.logoId) await del("photos", emp.logoId).catch(() => {
+      });
+      const id = "logo-" + uid();
+      await put("photos", { id, blob });
+      emp.logoId = id;
+      emp.logoW = c.width;
+      emp.logoH = c.height;
+      await setMeta("empresa", emp);
+      drawLogoPv();
+      drawBrand();
+      toast2("Logotipo salvo");
+    } catch (e) {
+      toast2("Não foi possível ler essa imagem");
+    }
+  });
+  $("#cfLogoDel").addEventListener("click", async () => {
+    if (emp.logoId) await del("photos", emp.logoId).catch(() => {
+    });
+    emp.logoId = "";
+    await setMeta("empresa", emp);
+    drawLogoPv();
+    drawBrand();
+  });
+  const fname = (ext) => ["Relatorio", cur.tipo !== "Relatório fotográfico" && cur.tipo, cur.cc && "CC" + cur.cc, cur.setor, cur.dataInicio].filter(Boolean).join("_").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_").slice(0, 120) + "." + ext;
+  async function saveFile(name, blob) {
+    let d = null;
+    try {
+      d = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+    } catch (e) {
+    }
+    if (d) {
+      try {
+        await d.save({ filename: name, data: blob });
+        toast2("Arquivo salvo: " + name);
+        return true;
+      } catch (e) {
+        const c = e && e.code;
+        toast2(c === "declined" ? "Download cancelado" : c === "host_unavailable" ? "O app do Claude não salva arquivos: abra o link no Chrome" : "Não foi possível salvar o arquivo", 5e3);
+        return false;
+      }
+    }
+    const f = new File([blob], name, { type: blob.type || "application/octet-stream" });
+    if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia("(pointer:coarse)").matches) {
+      try {
+        await navigator.share({ files: [f], title: name });
+        return true;
+      } catch (e) {
+        if (e.name === "AbortError") return false;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 8e3);
+    toast2("Arquivo gerado: " + name, 4500);
+    return true;
+  }
+  async function busy(btn, fn) {
+    if (btn.classList.contains("busy")) return;
+    btn.classList.add("busy");
+    const lb = btn.querySelector("b"), t = lb.textContent;
+    lb.textContent = "Gerando… aguarde";
+    try {
+      await saveNow();
+      await fn();
+    } catch (e) {
+      console.error(e);
+      toast2(e && e.message === "sem internet" ? "Sem internet para carregar o gerador. Conecte e tente de novo." : "Erro ao gerar o arquivo: " + (e && e.message || e), 6e3);
+    } finally {
+      btn.classList.remove("busy");
+      lb.textContent = t;
+    }
+  }
+  const TIT = () => (cur.tipo || "Relatório fotográfico").toUpperCase();
+  const ident = () => [["Centro de custo", cur.cc], ["Nº do relatório", cur.numero], ["Local / unidade", cur.unidade], ["Setor / área", cur.setor], ["Departamento", cur.departamento], ["Equipamento / TAG", cur.equipamento], ["Ordem de serviço", cur.os], ["Data", dBR(cur.dataInicio) + (cur.dataFim && cur.dataFim !== cur.dataInicio ? " a " + dBR(cur.dataFim) : "")], ["Cliente / contratante", cur.cliente]].filter((x) => x[1]);
+  const resps = () => cur.responsaveis.filter((r) => r.nome.trim() || r.funcao.trim());
+  const SCOL = { ok: "1D7A46", at: "A86500", nc: "B3261E" };
+  async function bytesOf(id) {
+    const p = id && await get("photos", id);
+    return p ? new Uint8Array(await new Response(p.blob).arrayBuffer()) : null;
+  }
+  $("#xDocx").onclick = (ev) => busy(ev.currentTarget, async () => {
+    const D = await lib2("lib/docx.umd.js", "docx");
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, ImageRun, BorderStyle, ShadingType, VerticalAlign, Footer, Header, PageNumber } = D;
+    const TW = 10206, F3 = "Arial", DX = WidthType.DXA;
+    const bd = { style: BorderStyle.SINGLE, size: 6, color: "8A96A0" }, B = { top: bd, bottom: bd, left: bd, right: bd }, TB = Object.assign({}, B, { insideHorizontal: bd, insideVertical: bd });
+    const nob = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" }, NB = { top: nob, bottom: nob, left: nob, right: nob, insideHorizontal: nob, insideVertical: nob };
+    const run = (text, o = {}) => new TextRun({ text: String(text == null ? "" : text), bold: o.b, size: o.sz || 20, font: F3, color: o.c, italics: o.i });
+    const P = (text, o = {}) => new Paragraph({ alignment: o.al || AlignmentType.LEFT, keepNext: o.kn, spacing: { before: o.sb || 0, after: o.sa == null ? 0 : o.sa, line: o.line }, children: [run(text, o)] });
+    const shade = (f) => ({ type: ShadingType.CLEAR, color: "auto", fill: f });
+    const H = (n2, text) => new Paragraph({ keepNext: true, spacing: { before: 300, after: 140 }, shading: shade("1F2A33"), children: [new TextRun({ text: ` ${n2}  ${text.toUpperCase()}`, bold: true, size: 22, font: F3, color: "FFFFFF" })] });
+    const textBlock = (v) => String(v || "—").split(/\n/).map((l) => P(l, { sa: 80, line: 300 }));
+    const body = [];
+    const logo = await bytesOf(emp.logoId);
+    const lh = 48, lw = logo ? Math.round(lh * (emp.logoW || 3) / (emp.logoH || 1)) : 0;
+    const hL = logo ? Math.min(3400, Math.max(1600, lw * 15 + 300)) : 0, hR = TW - hL;
+    const sub = [cur.numero && "Nº " + cur.numero, dBR(cur.dataInicio)].filter(Boolean).join("  ·  ");
+    const titleCell = [
+      new Paragraph({ alignment: logo ? AlignmentType.RIGHT : AlignmentType.CENTER, children: [run(TIT(), { b: true, sz: 32 })] }),
+      new Paragraph({ alignment: logo ? AlignmentType.RIGHT : AlignmentType.CENTER, spacing: { before: 40 }, children: [run(sub, { sz: 19, c: "555555" })] })
+    ];
+    if (emp.nome && !logo) titleCell.unshift(P(emp.nome, { al: AlignmentType.CENTER, b: true, sz: 20, c: "444444", sa: 40 }));
+    const hcells = [];
+    if (logo) hcells.push(new TableCell({ width: { size: hL, type: DX }, borders: NB, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new ImageRun({ data: logo, transformation: { width: lw, height: lh } })] })] }));
+    hcells.push(new TableCell({ width: { size: logo ? hR : TW, type: DX }, borders: NB, verticalAlign: VerticalAlign.CENTER, children: titleCell }));
+    body.push(new Table({ width: { size: TW, type: DX }, columnWidths: logo ? [hL, hR] : [TW], borders: NB, rows: [new TableRow({ children: hcells })] }));
+    body.push(new Paragraph({ spacing: { after: 80 }, border: { bottom: { style: BorderStyle.SINGLE, size: 24, color: "FF7A00", space: 6 } }, children: [run("", { sz: 4 })] }));
+    if (cur.descricao) body.push(P(cur.descricao, { sz: 20, c: "333333", sb: 120, sa: 40, line: 300 }));
+    body.push(H(1, "Identificação"));
+    const id = ident(), lw2 = 2250, vw = TW / 2 - lw2, rows = [];
+    for (let i = 0; i < id.length; i += 2) {
+      const ch = [];
+      for (const x of [id[i], id[i + 1]]) {
+        if (x) {
+          ch.push(new TableCell({ width: { size: lw2, type: DX }, borders: B, shading: shade("E6EAEE"), verticalAlign: VerticalAlign.CENTER, margins: { top: 70, bottom: 70, left: 100, right: 80 }, children: [P(x[0], { b: true, sz: 17 })] }));
+          ch.push(new TableCell({ width: { size: vw, type: DX }, borders: B, verticalAlign: VerticalAlign.CENTER, margins: { top: 70, bottom: 70, left: 100, right: 80 }, children: [P(x[1], { sz: 19, b: x[0] === "Centro de custo" })] }));
+        } else ch.push(new TableCell({ width: { size: lw2 + vw, type: DX }, columnSpan: 2, borders: B, children: [P("")] }));
+      }
+      rows.push(new TableRow({ cantSplit: true, children: ch }));
+    }
+    if (rows.length) body.push(new Table({ width: { size: TW, type: DX }, columnWidths: [lw2, vw, lw2, vw], borders: TB, rows }));
+    const c = counts2(), temSt = c.ok + c.at + c.nc > 0;
+    if (temSt || cur.statusGeral) {
+      const cells = [["Fotos", cur.fotos.length, "1F2A33"], ["Conformes", c.ok, SCOL.ok], ["Atenção", c.at, SCOL.at], ["Não conformes", c.nc, SCOL.nc]], w = Math.floor(TW / 4);
+      const srows = [new TableRow({ cantSplit: true, children: cells.map(([l, v, col]) => new TableCell({ width: { size: w, type: DX }, borders: B, margins: { top: 80, bottom: 80 }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [run(String(v), { b: true, sz: 32, c: col })] }), P(l, { al: AlignmentType.CENTER, sz: 16, c: "555555" })] })) })];
+      if (cur.statusGeral) srows.push(new TableRow({ children: [new TableCell({ columnSpan: 4, width: { size: TW, type: DX }, borders: B, shading: shade("FFF1E5"), margins: { top: 80, bottom: 80, left: 120 }, children: [new Paragraph({ children: [run("Status geral: ", { b: true, sz: 20 }), run(cur.statusGeral, { b: true, sz: 20, c: /Não conforme/.test(cur.statusGeral) ? SCOL.nc : /pendên|andamento/.test(cur.statusGeral) ? SCOL.at : SCOL.ok })] })] })] }));
+      body.push(P("", { sa: 120 }));
+      body.push(new Table({ width: { size: TW, type: DX }, columnWidths: [w, w, w, w], borders: TB, rows: srows }));
+    }
+    body.push(H(2, `Registros fotográficos (${cur.fotos.length})`));
+    const n = cur.porLinha === 3 ? 3 : 2, cw = Math.floor(TW / n), iw = n === 2 ? 318 : 206, ih = Math.round(iw * 3 / 4);
+    if (!cur.fotos.length) body.push(P("Nenhum registro fotográfico.", { i: true, c: "666666" }));
+    for (let i = 0; i < cur.fotos.length; i += n) {
+      const cells = [];
+      for (let k = 0; k < n; k++) {
+        const f = cur.fotos[i + k];
+        if (!f) {
+          cells.push(new TableCell({ width: { size: cw, type: DX }, borders: NB, children: [P("")] }));
+          continue;
+        }
+        const bytes = await bytesOf(f.id);
+        const kids = [
+          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 80 }, children: bytes ? [new ImageRun({ data: bytes, transformation: { width: iw, height: ih } })] : [run("(foto indisponível)")] }),
+          new Paragraph({ spacing: { after: 30 }, children: [run(`Foto ${i + k + 1}`, { b: true, sz: 17, c: "B35400" })].concat(f.status ? [run("   ● " + STATUS[f.status].toUpperCase(), { b: true, sz: 15, c: SCOL[f.status] })] : []) })
+        ];
+        if (f.legenda) kids.push(P(f.legenda, { sz: 17, sa: 30 }));
+        kids.push(P(f.dataHora ? "Capturada em " + dtBR(f.dataHora) : "", { sz: 15, c: "666666" }));
+        cells.push(new TableCell({ width: { size: cw, type: DX }, borders: B, margins: { top: 90, bottom: 90, left: 90, right: 90 }, children: kids }));
+      }
+      body.push(new Table({ width: { size: TW, type: DX }, columnWidths: Array(n).fill(cw), borders: NB, rows: [new TableRow({ cantSplit: true, children: cells })] }));
+      body.push(new Paragraph({ spacing: { after: 100 }, children: [run("", { sz: 4 })] }));
+    }
+    body.push(H(3, "Resultado"), ...textBlock(cur.resultado));
+    body.push(H(4, "Conclusão"), ...textBlock(cur.conclusao));
+    let sec = 5;
+    if (cur.observacoes.trim()) body.push(H(sec++, "Observações"), ...textBlock(cur.observacoes));
+    const R = resps();
+    if (R.length) {
+      body.push(H(sec++, "Responsáveis / supervisores"));
+      const half = Math.floor(TW / 2);
+      for (let i = 0; i < R.length; i += 2) {
+        body.push(new Table({ width: { size: TW, type: DX }, columnWidths: [half, half], borders: NB, rows: [new TableRow({ cantSplit: true, children: [R[i], R[i + 1]].map((r) => new TableCell({ width: { size: half, type: DX }, borders: NB, margins: { left: 240, right: 240 }, children: r ? [
+          P("", { sb: 760 }),
+          new Paragraph({ alignment: AlignmentType.CENTER, border: { top: { style: BorderStyle.SINGLE, size: 6, color: "555555", space: 4 } }, children: [run(r.nome, { b: true, sz: 20 })] }),
+          P(r.funcao, { al: AlignmentType.CENTER, sz: 18, c: "555555" })
+        ] : [P("")] })) })] }));
+      }
+    }
+    const foot = [emp.nome, cur.tipo, cur.cc && "CC " + cur.cc, dBR(cur.dataInicio)].filter(Boolean).join(" · ");
+    const hdr = [emp.nome, emp.info].filter(Boolean).join("  ·  ");
+    const doc = new Document({ creator: emp.nome || "Relatório Fotográfico Industrial", title: TIT(), sections: [{
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 800, bottom: 800, left: 850, right: 850, header: 380, footer: 380 } } },
+      headers: { default: new Header({ children: [P(hdr, { al: AlignmentType.RIGHT, sz: 15, c: "777777" })] }) },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [foot + " · Página ", PageNumber.CURRENT, " de ", PageNumber.TOTAL_PAGES].map((x) => new TextRun({ font: F3, size: 15, color: "777777", children: [x] })) })] }) },
+      children: body
+    }] });
+    await saveFile(fname("docx"), await Packer.toBlob(doc));
+  });
+  $("#xXlsx").onclick = (ev) => busy(ev.currentTarget, async () => {
+    const EX = await lib2("lib/exceljs.min.js", "ExcelJS");
+    const wb = new EX.Workbook();
+    wb.creator = emp.nome || "Relatório Fotográfico Industrial";
+    const ws = wb.addWorksheet("Relatório", { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 } }, views: [{ showGridLines: false }] });
+    const NC = 12, CW = 8.3;
+    ws.columns = Array.from({ length: NC }, () => ({ width: CW }));
+    const colPx = Math.floor(CW * 7 + 5), totPx = colPx * NC;
+    ws.headerFooter.oddFooter = `&C&8${(emp.nome ? emp.nome + " · " : "") + (cur.cc ? "CC " + cur.cc + " · " : "")}Página &P de &N`;
+    const thin = { style: "thin", color: { argb: "FF8A96A0" } }, BR = { top: thin, left: thin, bottom: thin, right: thin };
+    const font = (o = {}) => ({ name: "Arial", size: o.sz || 10, bold: !!o.b, italic: !!o.i, color: { argb: o.c || "FF15191C" } });
+    const fill = (a) => ({ type: "pattern", pattern: "solid", fgColor: { argb: a } });
+    const anc = (x, row, off) => ({ nativeCol: Math.floor(x / colPx), nativeColOff: Math.round(x % colPx * 9525), nativeRow: row, nativeRowOff: Math.round(off * 9525) });
+    let r = 1;
+    const mrow = (c1, c2, v, st = {}, h) => {
+      ws.mergeCells(r, c1, r, c2);
+      const c3 = ws.getCell(r, c1);
+      c3.value = v;
+      Object.assign(c3, st);
+      if (h) ws.getRow(r).height = h;
+      return c3;
+    };
+    const head = (n2, t) => {
+      r++;
+      mrow(1, NC, ` ${n2}  ${t.toUpperCase()}`, { font: font({ b: true, sz: 11, c: "FFFFFFFF" }), fill: fill("FF1F2A33"), alignment: { vertical: "middle" } }, 22);
+      r++;
+    };
+    const text = (v) => {
+      const s = String(v || "—");
+      const lines = s.split("\n").reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 105)), 0);
+      mrow(1, NC, s, { font: font(), alignment: { wrapText: true, vertical: "top" } }, Math.max(18, lines * 14 + 6));
+      r++;
+    };
+    const logo = emp.logoId && await get("photos", emp.logoId);
+    if (logo) {
+      const id = wb.addImage({ buffer: await new Response(logo.blob).arrayBuffer(), extension: "png" });
+      const h = 44, w = Math.min(Math.round(h * (emp.logoW || 3) / (emp.logoH || 1)), colPx * 4 - 8);
+      ws.addImage(id, { tl: anc(4, 0, 4), ext: { width: w, height: h }, editAs: "oneCell" });
+    }
+    mrow(logo ? 5 : 1, NC, TIT(), { font: font({ b: true, sz: 16 }), alignment: { horizontal: logo ? "right" : "center", vertical: "middle" } }, 28);
+    r++;
+    mrow(logo ? 5 : 1, NC, [cur.numero && "Nº " + cur.numero, dBR(cur.dataInicio), emp.nome && !logo ? emp.nome : ""].filter(Boolean).join("  ·  "), { font: font({ sz: 10, c: "FF555555" }), alignment: { horizontal: logo ? "right" : "center" } }, 20);
+    for (let cc = 1; cc <= NC; cc++) ws.getCell(r, cc).border = { bottom: { style: "thick", color: { argb: "FFFF7A00" } } };
+    r++;
+    if (cur.descricao) {
+      r++;
+      text(cur.descricao);
+    }
+    head(1, "Identificação");
+    for (const [k, v] of ident()) {
+      mrow(1, 4, k, { font: font({ b: true, sz: 9 }), fill: fill("FFE6EAEE"), border: BR, alignment: { vertical: "middle", indent: 1 } }, 20);
+      mrow(5, NC, v, { font: font({ b: k === "Centro de custo" }), border: BR, alignment: { vertical: "middle", indent: 1, wrapText: true } });
+      for (let c2 = 5; c2 <= NC; c2++) ws.getCell(r, c2).border = BR;
+      r++;
+    }
+    const c = counts2();
+    if (c.ok + c.at + c.nc > 0 || cur.statusGeral) {
+      r++;
+      [["Fotos", cur.fotos.length, "FF1F2A33"], ["Conformes", c.ok, "FF" + SCOL.ok], ["Atenção", c.at, "FF" + SCOL.at], ["Não conformes", c.nc, "FF" + SCOL.nc]].forEach(([l, v, col], k) => {
+        ws.mergeCells(r, k * 3 + 1, r, k * 3 + 3);
+        Object.assign(ws.getCell(r, k * 3 + 1), { value: v, font: font({ b: true, sz: 16, c: col }), alignment: { horizontal: "center" }, border: { top: thin, left: thin, right: thin } });
+        ws.mergeCells(r + 1, k * 3 + 1, r + 1, k * 3 + 3);
+        Object.assign(ws.getCell(r + 1, k * 3 + 1), { value: l, font: font({ sz: 8, c: "FF555555" }), alignment: { horizontal: "center" }, border: { bottom: thin, left: thin, right: thin } });
+      });
+      ws.getRow(r).height = 24;
+      r += 2;
+      if (cur.statusGeral) {
+        mrow(1, NC, "Status geral: " + cur.statusGeral, { font: font({ b: true }), fill: fill("FFFFF1E5"), border: BR, alignment: { vertical: "middle", indent: 1 } }, 20);
+        r++;
+      }
+    }
+    head(2, `Registros fotográficos (${cur.fotos.length})`);
+    const n = cur.porLinha === 3 ? 3 : 2, span = NC / n, slot = totPx / n, iw = Math.min(slot - 14, n === 2 ? 340 : 225), ih = Math.round(iw * 3 / 4), rowH = ih + 12;
+    for (let i = 0; i < cur.fotos.length; i += n) {
+      ws.getRow(r).height = rowH * 0.75;
+      const pr = r;
+      for (let k = 0; k < n; k++) {
+        const f = cur.fotos[i + k];
+        if (!f) continue;
+        const p = await get("photos", f.id);
+        if (p) {
+          const imgId = wb.addImage({ buffer: await new Response(p.blob).arrayBuffer(), extension: "jpeg" });
+          ws.addImage(imgId, { tl: anc(k * slot + (slot - iw) / 2, pr - 1, 6), ext: { width: iw, height: ih }, editAs: "oneCell" });
+        }
+        const c1 = k * span + 1, c2 = c1 + span - 1;
+        ws.mergeCells(pr, c1, pr, c2);
+        ws.getCell(pr, c1).border = BR;
+        ws.mergeCells(pr + 1, c1, pr + 1, c2);
+        const cap = ws.getCell(pr + 1, c1);
+        cap.value = { richText: [{ text: `Foto ${i + k + 1}`, font: font({ b: true, sz: 9, c: "FFB35400" }) }, { text: f.status ? "   ● " + STATUS[f.status].toUpperCase() : "", font: font({ b: true, sz: 8, c: "FF" + (SCOL[f.status] || "000000") }) }, { text: f.legenda ? "\n" + f.legenda : "", font: font({ sz: 9 }) }, { text: f.dataHora ? "\nCapturada em " + dtBR(f.dataHora) : "", font: font({ sz: 8, c: "FF666666" }) }] };
+        cap.alignment = { wrapText: true, vertical: "top" };
+        cap.border = { left: thin, right: thin, bottom: thin };
+      }
+      const maxLeg = Math.max(...cur.fotos.slice(i, i + n).map((f) => (f.legenda || "").length));
+      ws.getRow(pr + 1).height = Math.max(36, (Math.ceil((maxLeg + 1) / (n === 2 ? 55 : 35)) + 2) * 12 + 6);
+      r += 3;
+    }
+    head(3, "Resultado");
+    text(cur.resultado);
+    head(4, "Conclusão");
+    text(cur.conclusao);
+    let sec = 5;
+    if (cur.observacoes.trim()) {
+      head(sec++, "Observações");
+      text(cur.observacoes);
+    }
+    const R = resps();
+    if (R.length) {
+      head(sec++, "Responsáveis / supervisores");
+      for (let i = 0; i < R.length; i += 2) {
+        r += 2;
+        ws.getRow(r).height = 34;
+        [R[i], R[i + 1]].forEach((x, k) => {
+          if (!x) return;
+          const c1 = k * 6 + 2, c2 = c1 + 3;
+          ws.mergeCells(r, c1, r, c2);
+          ws.getCell(r, c1).border = { bottom: { style: "thin", color: { argb: "FF555555" } } };
+          ws.mergeCells(r + 1, c1, r + 1, c2);
+          Object.assign(ws.getCell(r + 1, c1), { value: x.nome, font: font({ b: true }), alignment: { horizontal: "center" } });
+          ws.mergeCells(r + 2, c1, r + 2, c2);
+          Object.assign(ws.getCell(r + 2, c1), { value: x.funcao, font: font({ sz: 9, c: "FF555555" }), alignment: { horizontal: "center" } });
+        });
+        r += 3;
+      }
+    }
+    const rs = wb.addWorksheet("Registros", { views: [{ state: "frozen", ySplit: 1 }] });
+    rs.columns = [["Nº", 6], ["Status", 14], ["Legenda", 60], ["Data", 12], ["Hora", 8], ["Centro de custo", 15], ["Local", 24], ["Setor", 22], ["Equipamento", 18]].map(([header, width]) => ({ header, width }));
+    rs.getRow(1).eachCell((x) => {
+      x.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      x.fill = fill("FF1F2A33");
+    });
+    cur.fotos.forEach((f, i) => {
+      const row = rs.addRow([i + 1, STATUS[f.status] || "", f.legenda, dBR(f.dataHora), (f.dataHora || "").slice(11, 16), cur.cc, cur.unidade, cur.setor, cur.equipamento]);
+      if (f.status) row.getCell(2).font = { bold: true, color: { argb: "FF" + SCOL[f.status] } };
+    });
+    rs.getColumn(3).alignment = { wrapText: true, vertical: "top" };
+    if (cur.fotos.length) rs.autoFilter = `A1:I${cur.fotos.length + 1}`;
+    const buf = await wb.xlsx.writeBuffer();
+    await saveFile(fname("xlsx"), new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  });
+  const b64 = (b) => new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(b);
+  });
+  $("#xBak").onclick = async (ev) => {
+    const btn = ev.currentTarget;
+    if (btn.classList.contains("busy")) return;
+    btn.classList.add("busy");
+    try {
+      await saveNow();
+      const ph = [];
+      for (const p of await all("photos")) ph.push({ id: p.id, data: await b64(p.blob) });
+      const json = JSON.stringify({ app: "relatorio-industrial", versao: 2, gerado: (/* @__PURE__ */ new Date()).toISOString(), empresa: emp, reports: await all("reports"), photos: ph });
+      if (await saveFile(`Copia_Relatorios_${today()}.json`, new Blob([json], { type: "application/json" }))) setMeta("lastBackup", Date.now());
+    } finally {
+      btn.classList.remove("busy");
+    }
+  };
+  async function importFile(input) {
+    const f = input.files[0];
+    input.value = "";
+    if (!f) return;
+    const pg = $("#prog"), bar = pg.firstElementChild;
+    pg.hidden = false;
+    bar.style.width = "5%";
+    toast2("Importando…", 6e4);
+    try {
+      const d = JSON.parse(await f.text());
+      if (d.app !== "relatorio-industrial") throw 0;
+      let i = 0;
+      const ps = d.photos || [];
+      for (const p of ps) {
+        await put("photos", { id: p.id, blob: await (await fetch(p.data)).blob() });
+        bar.style.width = 5 + 90 * ++i / Math.max(1, ps.length) + "%";
+      }
+      for (const x of d.reports || []) await put("reports", x);
+      if (d.empresa && !emp.nome && !emp.logoId) {
+        emp = d.empresa;
+        await setMeta("empresa", emp);
+        drawBrand();
+      }
+      hide2("#ovMenu");
+      await goHome();
+      toast2(`Importado: ${(d.reports || []).length} relatórios e ${ps.length} imagens`, 4500);
+    } catch (e) {
+      toast2("Arquivo de cópia inválido");
+    } finally {
+      pg.hidden = true;
+    }
+  }
+  $("#xRest").addEventListener("change", (ev) => importFile(ev.target));
+  window.addEventListener("error", (e) => {
+    if (e.message) fail2(e.message);
+  });
+  window.addEventListener("unhandledrejection", (e) => fail2(e.reason && e.reason.message || String(e.reason)));
+  async function boot() {
+    await checkStore();
+    await loadEmp();
+    reports = (await all("reports")).map(norm2).sort((a, b) => b.atualizado - a.atualizado);
+    const c = await getMeta("cur");
+    if (c && reports.some((r) => r.id === c)) return openReport(c);
+    goHome();
+  }
+  barHome2();
+  $("#main").innerHTML = '<div class="empty"><p>Abrindo…</p></div>';
+  boot().catch((e) => fail2(e && e.message || String(e)));
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+
+</body>
+</html>
