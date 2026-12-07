@@ -313,18 +313,23 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   }, drawResps2 = function() {
     $("#resps").innerHTML = cur.responsaveis.map((r, i) => `<div class="resp" data-ri="${i}"><div class="fld"><span>Nome</span><input class="rn" list="dlNome" value="${esc(r.nome)}" placeholder="Nome completo" autocomplete="off"></div><div class="fld"><span>Função / cargo</span><input class="rf" list="dlFunc" value="${esc(r.funcao)}" placeholder="Ex.: Supervisor de manutenção" autocomplete="off"></div><button type="button" data-rdel="${i}" aria-label="Remover responsável">✕</button></div>`).join("") || '<p class="note" style="margin-bottom:10px">Nenhum responsável.</p>';
   }, lib2 = function(src, name) {
-    if (!libs[name]) libs[name] = new Promise((res, rej) => {
-      if (window[name]) return res(window[name]);
+    var _a;
+    const file = src.split("/").pop();
+    const CDN = { docx: ["https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js", "https://unpkg.com/docx@8.5.0/build/index.umd.js"], ExcelJS: ["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"], heic2any: ["https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js", "https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"] };
+    const list = [src, file].concat(CDN[name] || []);
+    const one = (u) => new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = src;
-      s.onload = () => window[name] ? res(window[name]) : rej(new Error("lib"));
-      s.onerror = () => {
-        delete libs[name];
-        rej(new Error("sem internet"));
-      };
+      s.src = u;
+      s.onload = () => window[name] ? res(window[name]) : rej(new Error("x"));
+      s.onerror = () => { s.remove(); rej(new Error("x")); };
       document.head.append(s);
     });
-    return libs[name];
+    return (_a = libs[name]) != null ? _a : libs[name] = (async () => {
+      if (window[name]) return window[name];
+      for (const u of list) { try { return await one(u); } catch (e) {} }
+      delete libs[name];
+      throw new Error("sem internet");
+    })();
   }, loadImg2 = function(blob) {
     return new Promise((res, rej) => {
       const u = URL.createObjectURL(blob);
