@@ -974,6 +974,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   });
   const fname = (ext) => ["Relatorio", cur.tipo !== "Relatório fotográfico" && cur.tipo, cur.cc && "CC" + cur.cc, cur.setor, cur.dataInicio].filter(Boolean).join("_").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\-]+/g, "_").slice(0, 120) + "." + ext;
   async function saveFile(name, blob) {
+    if (window.AndroidApp) return deliver(name, blob, "");
     let d = null;
     try {
       d = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
@@ -1036,8 +1037,42 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
     return p ? new Uint8Array(await new Response(p.blob).arrayBuffer()) : null;
   }
   let lastOut = null;
+  const AND = window.AndroidApp || null;
+  function toAndroid(action, o) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onerror = () => rej(new Error("leitura"));
+      r.onload = () => {
+        try {
+          const b64 = String(r.result).split(",")[1] || "";
+          AND.begin(o.name, o.file.type || mimeOf(o.name));
+          for (let i = 0; i < b64.length; i += 262144) AND.chunk(b64.slice(i, i + 262144));
+          const out = action === "share" ? AND.share(o.text || "", o.title || o.name) : AND.save();
+          res(String(out));
+        } catch (e) {
+          rej(e);
+        }
+      };
+      r.readAsDataURL(o.blob);
+    });
+  }
+  window.__back = () => {
+    const ovs = [...document.querySelectorAll(".ov")].filter((o) => !o.hidden);
+    if (ovs.length) {
+      const c = ovs[ovs.length - 1].querySelector("[data-close]");
+      if (c) c.click(); else ovs[ovs.length - 1].hidden = true;
+      return true;
+    }
+    const bk = document.getElementById("bBack");
+    if (bk && bk.offsetParent) {
+      bk.click();
+      return true;
+    }
+    return false;
+  };
   const mimeOf = (n) => /\.pdf$/i.test(n) ? "application/pdf" : /\.docx$/i.test(n) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : /\.xlsx$/i.test(n) ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : /\.json$/i.test(n) ? "application/json" : "application/octet-stream";
   function canShareFile(f) {
+    if (AND) return true;
     try {
       return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] }));
     } catch (e) {
@@ -1047,6 +1082,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   async function shareOut() {
     const o = lastOut;
     if (!o) return false;
+    if (AND) {
+      const r = await toAndroid("share", o);
+      if (r !== "ok") throw new Error(r);
+      return true;
+    }
     try {
       await navigator.share({ files: [o.file], title: o.title, text: o.text });
       toast2("Pronto! Arquivo enviado.");
@@ -1059,6 +1099,11 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   async function downloadOut() {
     const o = lastOut;
     if (!o) return false;
+    if (AND) {
+      const r = await toAndroid("save", o);
+      toast2(r === "ok" ? "Salvo em Downloads: " + o.name : "Não foi possível salvar: " + r, 4500);
+      return r === "ok";
+    }
     let d = null;
     try {
       d = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
@@ -1094,6 +1139,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
     $("#shGo").hidden = !ok;
     $("#shPdf").hidden = ok || isPdf;
     $("#shTip").hidden = ok || !navigator.share || isPdf;
+    $("#shGo").querySelector("small").textContent = AND ? "WhatsApp, WhatsApp Business, e-mail, Drive… (PDF, Word ou Excel)" : "WhatsApp, WhatsApp Business, e-mail, Drive…";
     hide2("#ovExp");
     show2("#ovShare");
     if (ok) {
@@ -1101,7 +1147,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
         await shareOut();
       } catch (e) {
       }
-    } else if (!navigator.share) {
+    } else if (!navigator.share && !AND) {
       await downloadOut();
     }
     return true;
@@ -1625,7 +1671,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   barHome2();
   $("#main").innerHTML = '<div class="empty"><p>Abrindo…</p></div>';
   boot().catch((e) => fail2(e && e.message || String(e)));
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.AndroidApp)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 
