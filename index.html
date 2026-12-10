@@ -137,6 +137,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--steel);color:#fff;padding:11px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .busy{opacity:.55;pointer-events:none}
 .ver{text-align:center;color:var(--mute);font-size:12px;margin-top:6px}
+.shr{gap:12px}
+.shn{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere;opacity:.8}
+.shb{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;text-align:left;border-radius:14px;padding:12px 16px;border:1.5px solid rgba(128,128,128,.4);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.shb .ic{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;background:rgba(128,128,128,.18)}
+.shb b{display:block;font-size:17px}
+.shb small{display:block;font-size:13px;font-weight:500;line-height:1.35;opacity:.85}
+.shb.go{background:#1fa855;border-color:#1fa855;color:#fff}
+.shb.go .ic{background:rgba(255,255,255,.24)}
 </style>
 </head>
 <body>
@@ -177,9 +185,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   <div class="sh g"><h2>Exportar relatório</h2><button type="button" class="line" data-close>Fechar</button></div>
   <div class="body g">
     <div class="chk" id="expChk"></div>
+    <button type="button" class="big" id="xPdf"><i style="background:#c62828">PDF</i><div><b>Relatório em PDF</b><span>Ideal para WhatsApp, WhatsApp Business e e-mail. Mesmo layout do Word.</span></div></button>
     <button type="button" class="big" id="xDocx"><i style="background:#2b579a">WORD</i><div><b>Relatório em Word (.docx)</b><span>A4 com logo, identificação, resumo, fotos com status, legenda, data e hora, conclusão e assinaturas</span></div></button>
     <button type="button" class="big" id="xXlsx"><i style="background:#217346">EXCEL</i><div><b>Relatório em Excel (.xlsx)</b><span>Mesma diagramação com fotos + aba com a lista de registros</span></div></button>
-    <p class="note">No celular, o arquivo vai para a pasta Downloads ou abre a opção de compartilhar (WhatsApp, e-mail, Drive).</p>
+    <p class="note">Assim que o arquivo fica pronto, abre a tela de compartilhar: WhatsApp, WhatsApp Business, e-mail ou Drive. Também dá para salvar no celular.</p>
   </div>
 </div></div>
 
@@ -198,6 +207,17 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
     <div class="pick line" style="min-height:58px">Importar / restaurar cópia (.json)<input type="file" accept=".json,application/json" id="xRest"></div>
     <div class="prog" id="prog" hidden><div></div></div>
     <p class="note">Tudo fica salvo neste aparelho e só você vê. Para passar para outro celular, salve a cópia e importe lá.</p>
+  </div>
+</div></div>
+
+<div class="ov" id="ovShare" hidden><div class="sheet">
+  <div class="sh g"><h2>Arquivo pronto</h2><button type="button" class="line" data-close>Fechar</button></div>
+  <div class="body g shr">
+    <p class="shn" id="shName"></p>
+    <button type="button" class="shb go" id="shGo"><span class="ic">➦</span><span><b>Compartilhar</b><small>WhatsApp, WhatsApp Business, e-mail, Drive…</small></span></button>
+    <button type="button" class="shb go" id="shPdf"><span class="ic">PDF</span><span><b>Enviar em PDF</b><small>O celular não envia Word/Excel direto do navegador. Em PDF vai direto para WhatsApp, WhatsApp Business e e-mail.</small></span></button>
+    <button type="button" class="shb" id="shSave"><span class="ic">↓</span><span><b>Salvar no celular</b><small>Vai para a pasta Downloads.</small></span></button>
+    <p class="shn" id="shTip">Para mandar o Word/Excel: salve no celular e, no WhatsApp, toque em 📎 › Documento e escolha o arquivo. No e-mail, use “Anexar arquivo”.</p>
   </div>
 </div></div>
 
@@ -315,7 +335,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
   }, lib2 = function(src, name) {
     var _a;
     const file = src.split("/").pop();
-    const CDN = { docx: ["https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js", "https://unpkg.com/docx@8.5.0/build/index.umd.js"], ExcelJS: ["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"], heic2any: ["https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js", "https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"] };
+    const CDN = { docx: ["https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js", "https://unpkg.com/docx@8.5.0/build/index.umd.js"], ExcelJS: ["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"], jspdf: ["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"], heic2any: ["https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js", "https://unpkg.com/heic2any@0.0.4/dist/heic2any.min.js"] };
     const list = [src, file].concat(CDN[name] || []);
     const one = (u) => new Promise((res, rej) => {
       const s = document.createElement("script");
@@ -1015,6 +1035,292 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
     const p = id && await get("photos", id);
     return p ? new Uint8Array(await new Response(p.blob).arrayBuffer()) : null;
   }
+  let lastOut = null;
+  const mimeOf = (n) => /\.pdf$/i.test(n) ? "application/pdf" : /\.docx$/i.test(n) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : /\.xlsx$/i.test(n) ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : /\.json$/i.test(n) ? "application/json" : "application/octet-stream";
+  function canShareFile(f) {
+    try {
+      return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] }));
+    } catch (e) {
+      return false;
+    }
+  }
+  async function shareOut() {
+    const o = lastOut;
+    if (!o) return false;
+    try {
+      await navigator.share({ files: [o.file], title: o.title, text: o.text });
+      toast2("Pronto! Arquivo enviado.");
+      return true;
+    } catch (e) {
+      if (e && e.name === "AbortError") return false;
+      throw e;
+    }
+  }
+  async function downloadOut() {
+    const o = lastOut;
+    if (!o) return false;
+    let d = null;
+    try {
+      d = window.claude && window.claude.use ? await window.claude.use("downloads") : null;
+    } catch (e) {
+    }
+    if (d) {
+      try {
+        await d.save({ filename: o.name, data: o.blob });
+        toast2("Arquivo salvo: " + o.name);
+        return true;
+      } catch (e) {
+        toast2(e && e.code === "declined" ? "Download cancelado" : "Não foi possível salvar o arquivo");
+        return false;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(o.blob);
+    a.download = o.name;
+    document.body.append(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 8e3);
+    toast2("Salvo em Downloads: " + o.name, 4500);
+    return true;
+  }
+  async function deliver(name, blob, text) {
+    const file = new File([blob], name, { type: mimeOf(name) });
+    lastOut = { file, blob, name, text: text || "", title: name.replace(/\.\w+$/, "").replace(/_/g, " ") };
+    const ok = canShareFile(file), isPdf = /\.pdf$/i.test(name);
+    $("#shName").textContent = name;
+    $("#shGo").hidden = !ok;
+    $("#shPdf").hidden = ok || isPdf;
+    $("#shTip").hidden = ok || !navigator.share || isPdf;
+    hide2("#ovExp");
+    show2("#ovShare");
+    if (ok) {
+      try {
+        await shareOut();
+      } catch (e) {
+      }
+    } else if (!navigator.share) {
+      await downloadOut();
+    }
+    return true;
+  }
+  $("#shGo").addEventListener("click", () => shareOut().catch(() => toast2("Não foi possível abrir o compartilhamento. Use “Salvar no celular”.", 5e3)));
+  $("#shSave").addEventListener("click", () => downloadOut());
+  $("#shPdf").addEventListener("click", () => {
+    hide2("#ovShare");
+    show2("#ovExp");
+    $("#xPdf").click();
+  });
+  async function jsPDFlib() {
+    const m = await lib2("lib/jspdf.umd.min.js", "jspdf");
+    return m.jsPDF;
+  }
+  async function makePdf() {
+    const J = await jsPDFlib();
+    const doc = new J({ unit: "mm", format: "a4", compress: true });
+    const M = 15, W = 180, BOT = 280;
+    let y = 14;
+    const np = () => {
+      doc.addPage();
+      y = 16;
+    };
+    const need = (h) => {
+      if (y + h > BOT) np();
+    };
+    const font = (b, s, c) => {
+      const k = c || [21, 25, 28];
+      doc.setFont("helvetica", b ? "bold" : "normal");
+      doc.setFontSize(s);
+      doc.setTextColor(k[0], k[1], k[2]);
+    };
+    const hex = (h) => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    const logo = emp.logoId && await get("photos", emp.logoId);
+    if (logo) {
+      const b = new Uint8Array(await new Response(logo.blob).arrayBuffer());
+      const lh = 16, lw = Math.min(60, lh * (emp.logoW || 3) / (emp.logoH || 1));
+      doc.addImage(b, "PNG", M, y, lw, lh);
+    }
+    const al = logo ? "right" : "center", tx = logo ? M + W : 105;
+    if (emp.nome && !logo) {
+      font(true, 10, [68, 68, 68]);
+      doc.text(emp.nome, 105, y + 3, { align: "center" });
+      y += 5;
+    }
+    font(true, 17);
+    doc.text(TIT(), tx, y + (logo ? 7 : 6), { align: al });
+    font(false, 9.5, [85, 85, 85]);
+    doc.text([cur.numero && "Nº " + cur.numero, dBR(cur.dataInicio)].filter(Boolean).join("  ·  "), tx, y + (logo ? 13 : 12), { align: al });
+    y += logo ? 19 : 16;
+    doc.setDrawColor(255, 122, 0);
+    doc.setLineWidth(1.2);
+    doc.line(M, y, M + W, y);
+    y += 5;
+    doc.setLineWidth(0.2);
+    doc.setDrawColor(138, 150, 160);
+    if (cur.descricao) {
+      font(false, 10, [51, 51, 51]);
+      const L = doc.splitTextToSize(cur.descricao, W);
+      need(L.length * 4.6);
+      doc.text(L, M, y + 3.5);
+      y += L.length * 4.6 + 3;
+    }
+    const H = (n, t) => {
+      need(20);
+      y += 3;
+      doc.setFillColor(31, 42, 51);
+      doc.rect(M, y, W, 7.5, "F");
+      font(true, 10.5, [255, 255, 255]);
+      doc.text(`${n}   ${t.toUpperCase()}`, M + 2.5, y + 5.2);
+      y += 10.5;
+    };
+    const para = (v) => {
+      font(false, 10);
+      for (const l of String(v || "—").split("\n")) {
+        const L = doc.splitTextToSize(l || " ", W);
+        need(L.length * 4.8);
+        doc.text(L, M, y + 3.5);
+        y += L.length * 4.8 + 1;
+      }
+    };
+    H(1, "Identificação");
+    const id = ident(), lw2 = W * 2250 / 10206, vw = W / 2 - lw2;
+    for (let i = 0; i < id.length; i += 2) {
+      const parts = [id[i], id[i + 1]];
+      font(false, 9.5);
+      const vl = parts.map((p) => p ? doc.splitTextToSize(String(p[1]), vw - 3) : []);
+      font(true, 8.5);
+      const ll = parts.map((p) => p ? doc.splitTextToSize(p[0], lw2 - 3) : []);
+      const h = Math.max(7, ...vl.map((a) => a.length * 4 + 3), ...ll.map((a) => a.length * 3.6 + 3));
+      need(h);
+      parts.forEach((p, k) => {
+        const x = M + k * W / 2;
+        doc.setFillColor(230, 234, 238);
+        doc.rect(x, y, lw2, h, "FD");
+        doc.rect(x + lw2, y, vw, h);
+        if (p) {
+          font(true, 8.5);
+          doc.text(ll[k], x + 1.8, y + 4.6);
+          font(p[0] === "Centro de custo", 9.5);
+          doc.text(vl[k], x + lw2 + 1.8, y + 4.8);
+        }
+      });
+      y += h;
+    }
+    const c = counts2();
+    if (c.ok + c.at + c.nc > 0 || cur.statusGeral) {
+      y += 4;
+      need(24);
+      const w = W / 4;
+      [["Fotos", cur.fotos.length, [31, 42, 51]], ["Conformes", c.ok, hex(SCOL.ok)], ["Atenção", c.at, hex(SCOL.at)], ["Não conformes", c.nc, hex(SCOL.nc)]].forEach(([l, v, col], k) => {
+        const x = M + k * w;
+        doc.rect(x, y, w, 14);
+        font(true, 15, col);
+        doc.text(String(v), x + w / 2, y + 7, { align: "center" });
+        font(false, 7.5, [85, 85, 85]);
+        doc.text(l, x + w / 2, y + 11.5, { align: "center" });
+      });
+      y += 14;
+      if (cur.statusGeral) {
+        doc.setFillColor(255, 241, 229);
+        doc.rect(M, y, W, 7.5, "FD");
+        font(true, 9.5);
+        doc.text("Status geral: ", M + 2, y + 5);
+        const sw = doc.getTextWidth("Status geral: ");
+        font(true, 9.5, hex(/Não conforme/.test(cur.statusGeral) ? SCOL.nc : /pendên|andamento/.test(cur.statusGeral) ? SCOL.at : SCOL.ok));
+        doc.text(cur.statusGeral, M + 2 + sw, y + 5);
+        y += 7.5;
+      }
+    }
+    H(2, `Registros fotográficos (${cur.fotos.length})`);
+    if (!cur.fotos.length) {
+      font(false, 10, [102, 102, 102]);
+      doc.text("Nenhum registro fotográfico.", M, y + 3);
+      y += 6;
+    }
+    const n = cur.porLinha === 3 ? 3 : 2, cw = W / n, iw = cw - 4, ih = iw * 3 / 4;
+    for (let i = 0; i < cur.fotos.length; i += n) {
+      const grp = cur.fotos.slice(i, i + n);
+      font(false, 8.5);
+      const caps = grp.map((f) => f.legenda ? doc.splitTextToSize(f.legenda, cw - 4) : []);
+      const capH = Math.max(...caps.map((a) => a.length)) * 3.6;
+      const h = 2 + ih + 6.5 + capH + 5;
+      need(h);
+      for (let k = 0; k < grp.length; k++) {
+        const f = grp[k], x = M + k * cw;
+        doc.rect(x, y, cw, h);
+        const b = await bytesOf(f.id);
+        if (b) doc.addImage(b, "JPEG", x + 2, y + 2, iw, ih);
+        let yy = y + 2 + ih + 5;
+        const lab = `Foto ${i + k + 1}`;
+        font(true, 9, [179, 84, 0]);
+        doc.text(lab, x + 2, yy);
+        if (f.status) {
+          const t = doc.getTextWidth(lab);
+          const col = hex(SCOL[f.status]);
+          doc.setFillColor(col[0], col[1], col[2]);
+          doc.circle(x + 2 + t + 3, yy - 1.1, 1.1, "F");
+          font(true, 7.5, col);
+          doc.text(STATUS[f.status].toUpperCase(), x + 2 + t + 5.2, yy);
+        }
+        if (caps[k].length) {
+          font(false, 8.5);
+          doc.text(caps[k], x + 2, yy + 4);
+          yy += caps[k].length * 3.6;
+        }
+        if (f.dataHora) {
+          font(false, 7.5, [102, 102, 102]);
+          doc.text("Capturada em " + dtBR(f.dataHora), x + 2, yy + 4.3);
+        }
+      }
+      y += h + 3;
+    }
+    H(3, "Resultado");
+    para(cur.resultado);
+    H(4, "Conclusão");
+    para(cur.conclusao);
+    let sec = 5;
+    if (cur.observacoes.trim()) {
+      H(sec++, "Observações");
+      para(cur.observacoes);
+    }
+    const R = resps();
+    if (R.length) {
+      need(52);
+      H(sec++, "Responsáveis / supervisores");
+      for (let i = 0; i < R.length; i += 2) {
+        need(30);
+        y += 17;
+        [R[i], R[i + 1]].forEach((r, k) => {
+          if (!r) return;
+          const cx = M + W / 4 + k * W / 2;
+          doc.setDrawColor(85, 85, 85);
+          doc.setLineWidth(0.3);
+          doc.line(cx - 35, y, cx + 35, y);
+          font(true, 10);
+          doc.text(r.nome, cx, y + 5, { align: "center" });
+          font(false, 9, [85, 85, 85]);
+          doc.text(r.funcao, cx, y + 9.5, { align: "center" });
+        });
+        y += 12;
+      }
+    }
+    const foot = [emp.nome, cur.tipo, cur.cc && "CC " + cur.cc, dBR(cur.dataInicio)].filter(Boolean).join(" · ");
+    const hdr = [emp.nome, emp.info].filter(Boolean).join("  ·  ");
+    const N = doc.getNumberOfPages();
+    for (let p = 1; p <= N; p++) {
+      doc.setPage(p);
+      font(false, 7.5, [119, 119, 119]);
+      if (hdr && p > 1) doc.text(hdr, M + W, 9, { align: "right" });
+      doc.text(`${foot} · Página ${p} de ${N}`, 105, 290, { align: "center" });
+    }
+    return doc.output("blob");
+  }
+  const shareTxt = () => (cur.tipo || "Relatório fotográfico") + (cur.numero ? " nº " + cur.numero : "") + " – " + [cur.cc && "CC " + cur.cc, cur.unidade, cur.setor, dBR(cur.dataInicio)].filter(Boolean).join(" · ");
+  $("#xPdf").onclick = (ev) => busy(ev.currentTarget, async () => {
+    await deliver(fname("pdf"), await makePdf(), shareTxt());
+  });
   $("#xDocx").onclick = (ev) => busy(ev.currentTarget, async () => {
     const D = await lib2("lib/docx.umd.js", "docx");
     const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, ImageRun, BorderStyle, ShadingType, VerticalAlign, Footer, Header, PageNumber } = D;
@@ -1110,7 +1416,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [foot + " · Página ", PageNumber.CURRENT, " de ", PageNumber.TOTAL_PAGES].map((x) => new TextRun({ font: F3, size: 15, color: "777777", children: [x] })) })] }) },
       children: body
     }] });
-    await saveFile(fname("docx"), await Packer.toBlob(doc));
+    await deliver(fname("docx"), await Packer.toBlob(doc), shareTxt());
   });
   $("#xXlsx").onclick = (ev) => busy(ev.currentTarget, async () => {
     const EX = await lib2("lib/exceljs.min.js", "ExcelJS");
@@ -1250,7 +1556,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--or);box-
     rs.getColumn(3).alignment = { wrapText: true, vertical: "top" };
     if (cur.fotos.length) rs.autoFilter = `A1:I${cur.fotos.length + 1}`;
     const buf = await wb.xlsx.writeBuffer();
-    await saveFile(fname("xlsx"), new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    await deliver(fname("xlsx"), new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), shareTxt());
   });
   const b64 = (b) => new Promise((res) => {
     const r = new FileReader();

@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir e exportar mesmo sem internet.
-const CACHE = 'relatorio-industrial-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/docx.umd.js', 'lib/exceljs.min.js','lib/heic2any.min.js',
+const CACHE = 'relatorio-industrial-v4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'lib/docx.umd.js', 'lib/exceljs.min.js','lib/jspdf.umd.min.js','lib/heic2any.min.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
